@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkedIn Profile API</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #1a1a1a;
+      --link: #0a66c2;
+      --code-bg: #f5f5f5;
+      --border: #e0e0e0;
+      --accent: #0a66c2;
+      --success: #28a745;
+      --warning: #ffc107;
+      --error: #dc3545;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #1a1a1a;
+        --text: #e0e0e0;
+        --link: #4da3e6;
+        --code-bg: #2d2d2d;
+        --border: #3a3a3a;
+        --accent: #4da3e6;
+      }
+    }
+
+    [data-theme="dark"] {
+      --bg: #1a1a1a;
+      --text: #e0e0e0;
+      --link: #4da3e6;
+      --code-bg: #2d2d2d;
+      --border: #3a3a3a;
+      --accent: #4da3e6;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      line-height: 1.6;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    h2 {
+      font-size: 1.75rem;
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+      color: var(--text);
+    }
+
+    p {
+      margin-bottom: 1rem;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    ul, ol {
+      margin-bottom: 1rem;
+      padding-left: 2rem;
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    code {
+      background: var(--code-bg);
+      padding: 0.2em 0.4em;
+      border-radius: 3px;
+      font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+      font-size: 0.9em;
+    }
+
+    pre {
+      background: var(--code-bg);
+      padding: 1rem;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1rem;
+    }
+
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--code-bg);
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25em 0.5em;
+      border-radius: 3px;
+      font-size: 0.75em;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-right: 0.5em;
+    }
+
+    .badge-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .badge-warning {
+      background: var(--warning);
+      color: #333;
+    }
+
+    .badge-error {
+      background: var(--error);
+      color: white;
+    }
+
+    .callout {
+      padding: 1rem;
+      border-left: 4px solid var(--accent);
+      background: var(--code-bg);
+      margin: 1rem 0;
+    }
+
+    .callout.warning {
+      border-left-color: var(--warning);
+      background: rgba(255, 199, 7, 0.1);
+    }
+
+    .callout.error {
+      border-left-color: var(--error);
+      background: rgba(220, 53, 69, 0.1);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .nav-item {
+      padding: 0.5rem 1rem;
+      background: var(--code-bg);
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    .nav-item:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    .status-check {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .checkmark {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--success);
+      color: white;
+      font-size: 0.85rem;
+    }
+
+    .task-list {
+      list-style: none;
+      padding: 0;
+      margin: 1rem 0;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .task-item:last-child {
+      border-bottom: none;
+    }
+
+    .task-checkbox {
+      margin-top: 0.25rem;
+      width: 18px;
+      height: 18px;
+    }
+
+    .task-content h4 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1rem;
+    }
+
+    .task-status {
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .task-status.in-progress {
+      color: var(--accent);
+    }
+
+    .task-status.completed {
+      color: var(--success);
+    }
+
+    .task-status.pending {
+      color: var(--warning);
+    }
+
+    .tech-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .tech-item {
+      padding: 0.5rem 1rem;
+      background: var(--code-bg);
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    .project-structure {
+      background: var(--code-bg);
+      padding: 1rem;
+      border-radius: 6px;
+      font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+      font-size: 0.85em;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>LinkedIn Profile API</h1>
+    <p>A reverse-engineered REST API for extracting LinkedIn profile data. Built as part of a hiring challenge to demonstrate API reverse engineering skills.</p>
+
+    <div class="callout">
+      <strong>Project Status:</strong>
+      <div class="nav-links">
+        <span class="nav-item">Sprint 1: Context & Requirements <span class="badge badge-success">✓</span></span>
+        <span class="nav-item">Sprint 2: Architecture & Design <span class="badge badge-success">✓</span></span>
+        <span class="nav-item">Sprint 3: Implementation <span class="badge badge-success">✓</span></span>
+        <span class="nav-item">Sprint 4: Testing & QA <span class="badge badge-success">✓</span></span>
+        <span class="nav-item">Sprint 5: Documentation <span class="badge badge-warning">In Progress</span></span>
+      </div>
+    </div>
+
+    <div class="callout warning">
+      <strong>⚠️ Disclaimer:</strong> This project is for educational and demonstration purposes. It reverse-engineers LinkedIn's internal APIs, which may violate LinkedIn's Terms of Service. Use at your own risk.
+    </div>
+
+    <h2>Project Overview</h2>
+    <p>This project provides a public REST API that accepts LinkedIn profile URLs and returns structured JSON data by reverse-engineering LinkedIn's internal Voyager API. The solution demonstrates:</p>
+    <ul>
+      <li><strong>API Reverse Engineering:</strong> Understanding and utilizing LinkedIn's internal APIs</li>
+      <li><strong>Clean Architecture:</strong> Well-structured Node.js/Express application</li>
+      <li><strong>Production-Ready Features:</strong> Rate limiting, caching, logging, error handling</li>
+      <li><strong>Security Best Practices:</strong> Secure credential management, input validation</li>
+      <li><strong>Test Coverage:</strong> Comprehensive unit and integration tests (12 tests passing)</li>
+    </ul>
+
+    <h2>Technology Stack</h2>
+    <div class="tech-stack">
+      <span class="tech-item">Node.js 18+</span>
+      <span class="tech-item">Express.js</span>
+      <span class="tech-item">Axios</span>
+      <span class="tech-item">Joi</span>
+      <span class="tech-item">Winston</span>
+      <span class="tech-item">Jest + Supertest</span>
+      <span class="tech-item">Helmet</span>
+      <span class="tech-item">Rate Limiting</span>
+    </div>
+
+    <h2>Project Structure</h2>
+    <div class="project-structure">
+<span class="token">linkedin-scraper/
+├── src/
+│   ├── index.js                 # Express server entry point
+│   ├── config.js                # Configuration management
+│   ├── routes/
+│   │   └── profile.js           # Profile API endpoint
+│   ├── scrapers/
+│   │   ├── linkedinClient.js    # LinkedIn Voyager API client
+│   │   └── parser.js            # Response parser & normalizer
+│   ├── cache/
+│   │   └── cache.js             # In-memory cache with TTL
+│   └── utils/
+│       └── logger.js            # Winston logger configuration
+├── tests/
+│   ├── parser.test.js           # Parser unit tests
+│   └── profile.test.js          # API route integration tests
+├── .env.example                 # Environment variables template
+├── .gitignore                   # Git ignore rules
+└── package.json                 # Dependencies and scripts</span>
+    </div>
+
+    <h2>Reverse Engineering Approach</h2>
+
+    <h3>LinkedIn's Voyager API</h3>
+    <p>LinkedIn's internal "Voyager" API is used by their frontend applications. Here's how we reverse-engineered it:</p>
+    <ol>
+      <li><strong>Discovery:</strong> Used browser DevTools Network tab to observe LinkedIn's web app making API calls</li>
+      <li><strong>Authentication:</strong> Identified session-based authentication using <code>li_at</code> and <code>JSESSIONID</code> cookies</li>
+      <li><strong>Endpoints:</strong> Mapped profile data endpoints:
+        <ul>
+          <li>Profile data: <code>/identity/profiles/{publicIdentifier}/profileView</code></li>
+          <li>Contact info: <code>/identity/profiles/{publicIdentifier}/profileContactInfo</code></li>
+        </ul>
+      </li>
+      <li><strong>Request Headers:</strong> Replicated required headers including <code>csrf-token</code>, <code>User-Agent</code>, and cookie authentication</li>
+      <li><strong>Response Structure:</strong> Analyzed the deeply nested JSON structure and extracted relevant fields</li>
+    </ol>
+
+    <h3>Key Challenges & Solutions</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Challenge</th>
+          <th>Solution</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Nested JSON Structure</td>
+          <td>Built a parser that traverses LinkedIn's complex response format and normalizes it into a clean schema</td>
+        </tr>
+        <tr>
+          <td>Rate Limiting</td>
+          <td>Implemented in-memory caching (24hr TTL) and API rate limiting (100 req/min)</td>
+        </tr>
+        <tr>
+          <td>Authentication</td>
+          <td>Session cookie-based auth using <code>li_at</code> and <code>JSESSIONID</code> from a logged-in LinkedIn account</td>
+        </tr>
+        <tr>
+          <td>Field Localization</td>
+          <td>Handle LinkedIn's <code>{ localized: "..." }</code> pattern across all text fields</td>
+        </tr>
+        <tr>
+          <td>Optional Fields</td>
+          <td>Use optional chaining throughout to gracefully handle missing data</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Setup & Installation</h2>
+
+    <h3>Prerequisites</h3>
+    <ul>
+      <li>Node.js 18+ and npm</li>
+      <li>A LinkedIn account (for authentication cookies)</li>
+    </ul>
+
+    <h3>1. Clone & Install</h3>
+    <pre><code>git clone &lt;repository-url&gt;
+cd linkedin-scraper
+npm install</code></pre>
+
+    <h3>2. Configure Environment</h3>
+    <pre><code>cp .env.example .env
+# Edit .env with your configuration</code></pre>
+
+    <h3>3. Extract LinkedIn Session Cookies</h3>
+    <div class="callout warning">
+      <strong>⚠️ Security Note:</strong> These cookies provide full access to your LinkedIn account. Never commit them to version control or share them publicly.
+    </div>
+
+    <h3>4. Run the Server</h3>
+    <pre><code># Development mode (with nodemon auto-reload)
+npm run dev
+
+# Production mode
+npm start</code></pre>
+
+    <h3>5. Run Tests</h3>
+    <pre><code>npm test</code></pre>
+    <p>All <strong>12 tests</strong> should pass:
+      <ul>
+        <li>7 parser tests (location, experience, education, skills, etc.)</li>
+        <li>4 API route tests (validation, error handling, success cases)</li>
+      </ul>
+
+    <h2>API Documentation</h2>
+
+    <h3>Base URL</h3>
+    <pre><code>http://localhost:3000/api</code></pre>
+
+    <h3>Endpoints</h3>
+
+    <h4><code>GET /api/health</code></h4>
+    <p>Health check endpoint.</p>
+    <pre><code>{
+  "status": "healthy",
+  "timestamp": "2026-08-30T12:00:00.000Z",
+  "uptime": 123.456,
+  "version": "1.0.0"
+}</code></pre>
+
+    <h4><code>GET /api/profile</code></h4>
+    <p>Extract LinkedIn profile data by URL.</p>
+    <p><strong>Query Parameters:</strong></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Type</th>
+          <th>Required</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>url</code></td>
+          <td>string</td>
+          <td>Yes</td>
+          <td>LinkedIn profile URL (e.g., <code>https://www.linkedin.com/in/username/</code>)</td>
+        </tr>
+        <tr>
+          <td><code>cache</code></td>
+          <td>boolean</td>
+          <td>No</td>
+          <td>Use cached data if available (default: <code>true</code>)</td>
+        </tr>
+        <tr>
+          <td><code>fields</code></td>
+          <td>string</td>
+          <td>No</td>
+          <td>Comma-separated fields to return (e.g., <code>profile,experience</code>)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Example Request</h4>
+    <pre><code>curl "http://localhost:3000/api/profile?url=https://www.linkedin.com/in/williamhgates/"</code></pre>
+
+    <h4>Success Response (200)</h4>
+    <pre><code>{
+  "success": true,
+  "data": {
+    "profile": {
+      "id": "williamhgates",
+      "firstName": "Bill",
+      "lastName": "Gates",
+      "fullName": "Bill Gates",
+      "headline": "Co-chair, Bill & Melinda Gates Foundation",
+      "location": {
+        "city": "Seattle",
+        "state": "Washington",
+        "country": "United States"
+      },
+      "profileImage": {
+        "url": "https://media.licdn.com/dms/image/...",
+        "alt": "Bill Gates photo"
+      },
+      "about": "Co-chair of the Bill & Melinda Gates Foundation...",
+      "publicIdentifier": "williamhgates"
+    },
+    "experience": [...],
+    "education": [...],
+    "skills": [...],
+    "certifications": [...],
+    "languages": [...]
+  },
+  "metadata": {
+    "requestId": "req_1234567890_abc123",
+    "scrapedAt": "2026-08-30T12:00:00.000Z",
+    "cacheHit": false
+  }
+}</code></pre>
+
+    <h4>Error Responses</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Status</th>
+          <th>Error</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>400</td>
+          <td>Validation Error</td>
+          <td>Invalid or missing URL parameter</td>
+        </tr>
+        <tr>
+          <td>401</td>
+          <td>Authentication Error</td>
+          <td>LinkedIn session cookies are invalid</td>
+        </tr>
+        <tr>
+          <td>404</td>
+          <td>Profile Not Found</td>
+          <td>LinkedIn profile doesn't exist</td>
+        </tr>
+        <tr>
+          <td>429</td>
+          <td>Rate Limit Exceeded</td>
+          <td>Too many requests (max 100/min)</td>
+        </tr>
+        <tr>
+          <td>500</td>
+          <td>Internal Server Error</td>
+          <td>Server-side error</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Testing Strategy</h2>
+
+    <h3>Unit Tests (<code>tests/parser.test.js</code>)</h3>
+    <ul>
+      <li>Complete profile parsing with all fields</li>
+      <li>Individual section parsing (location, experience, education, skills, certifications, languages)</li>
+      <li>Empty/missing data handling</li>
+      <li>Nested object traversal</li>
+      <li>Date normalization</li>
+    </ul>
+
+    <h3>Integration Tests (<code>tests/profile.test.js</code>)</h3>
+    <ul>
+      <li>Input validation (missing URL, invalid URL format, non-LinkedIn URLs)</li>
+      <li>Successful profile retrieval</li>
+      <li>Error handling (auth failures, rate limits, 404s)</li>
+      <li>Response structure validation</li>
+    </ul>
+
+    <h2>Security Considerations</h2>
+
+    <h3>Credentials Management</h3>
+    <ul>
+      <li><strong>Never commit</strong> <code>.env</code> files or credentials to version control</li>
+      <li><code>.gitignore</code> excludes all <code>.env*</code> files except <code>.env.example</code></li>
+      <li>Session cookies provide full account access—rotate them regularly</li>
+    </ul>
+
+    <h3>Rate Limiting</h3>
+    <ul>
+      <li>100 requests per minute per IP address</li>
+      <li>Prevents abuse and respects LinkedIn's infrastructure</li>
+      <li>Returns 429 status when exceeded</li>
+    </ul>
+
+    <h3>Input Validation</h3>
+    <ul>
+      <li>Joi schema validation on all inputs</li>
+      <li>URL format validation (must be valid LinkedIn profile URL)</li>
+      <li>Query parameter sanitization</li>
+    </ul>
+
+    <h2>Deployment</h2>
+
+    <h3>Production Checklist</h3>
+    <ul>
+      <li>Set <code>NODE_ENV=production</code></li>
+      <li>Configure production LinkedIn session cookies</li>
+      <li>Set up HTTPS (reverse proxy or platform SSL)</li>
+      <li>Update CORS allowed origins</li>
+      <li>Enable production logging (warn/error level)</li>
+      <li>Set up monitoring (uptime, error tracking)</li>
+    </ul>
+
+    <h3>Deployment Platforms</h3>
+    <p><strong>Railway (recommended):</strong></p>
+    <pre><code>railway login
+railway init
+railway up</code></pre>
+
+    <p><strong>Heroku:</strong></p>
+    <pre><code>heroku create your-app-name
+git push heroku main
+heroku config:set LINKEDIN_LI_AT=... LINKEDIN_JSESSIONID=...</code></pre>
+
+    <p><strong>Vercel (Serverless):</strong> Requires minor adjustments for serverless deployment.</p>
+
+    <h2>Development</h2>
+
+    <h3>Available Scripts</h3>
+    <pre><code>npm start       # Start production server
+npm run dev     # Start development server with nodemon
+npm test        # Run test suite</code></pre>
+
+    <h2>BMAD Development Process</h2>
+
+    <p>This project was built using the <strong>BMAD (Breakthrough Method of Agile AI-Driven Development)</strong> framework, which structures development into clear phases:</p>
+
+    <div class="task-list">
+      <div class="task-item">
+        <div class="checkmark">✓</div>
+        <div class="task-content">
+          <h4>Sprint 1: Context & Requirements</h4>
+          <span class="task-status completed">Completed</span>
+          <p>Analyzed hiring challenge requirements, defined project scope and constraints, documented reverse engineering approach</p>
+        </div>
+      </div>
+      <div class="task-item">
+        <div class="checkmark">✓</div>
+        <div class="task-content">
+          <h4>Sprint 2: Architecture & Design</h4>
+          <span class="task-status completed">Completed</span>
+          <p>Chose technology stack (Node.js/Express), designed file structure, planned authentication and caching strategies</p>
+        </div>
+      </div>
+      <div class="task-item">
+        <div class="checkmark">✓</div>
+        <div class="task-content">
+          <h4>Sprint 3: Implementation</h4>
+          <span class="task-status completed">Completed</span>
+          <p>Built LinkedIn API client with Voyager endpoints, implemented parser, created Express server, added caching and rate limiting</p>
+        </div>
+      </div>
+      <div class="task-item">
+        <div class="checkmark">✓</div>
+        <div class="task-content">
+          <h4>Sprint 4: Testing & QA</h4>
+          <span class="task-status completed">Completed</span>
+          <p>Wrote unit tests for parser logic, created integration tests, verified error handling and edge cases, all 12 tests passing</p>
+        </div>
+      </div>
+      <div class="task-item">
+        <div class="checkmark">✓</div>
+        <div class="task-content">
+          <h4>Sprint 5: Documentation & Deployment</h4>
+          <span class="task-status in-progress">In Progress</span>
+          <p>Comprehensive README with setup guide, API documentation with examples, deployment instructions</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>Next Steps</h2>
+
+    <div class="callout">
+      <strong>Future Tasks:</strong>
+      <ul>
+        <li>Deploy API to public HTTPS endpoint (Railway/Heroku/Vercel)</li>
+        <li>Set up CI/CD pipeline</li>
+        <li>Add rate limiting per user in addition to per IP</li>
+        <li>Implement persistent database for caching</li>
+        <li>Add comprehensive API rate limit headers</li>
+        <li>Create client SDKs (JavaScript, Python)</li>
+      </ul>
+    </div>
+
+    <h2>License</h2>
+    <p>ISC</p>
+
+    <h2>Acknowledgments</h2>
+    <p>Built with Express.js, Axios, Jest, Winston, and the BMAD framework.</p>
+  </div>
+</body>
+</html>

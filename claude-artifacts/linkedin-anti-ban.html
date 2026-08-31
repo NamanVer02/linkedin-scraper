@@ -1,0 +1,719 @@
+<title>LinkedIn Anti‑Ban Techniques</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@400;500&family=Source+Sans+Pro:wght@600;700&display=swap');
+
+:root {
+  --accent: #0a66c2;
+  --accent-dark: #004182;
+  --neutral: #eef3f8;
+  --surface: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --border: #d0d8e7;
+  --success: #057642;
+  --warning: #f7c948;
+  --danger: #c9372c;
+  --radius: 8px;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.08);
+  --spacing-xs: 0.5rem;
+  --spacing-sm: 1rem;
+  --spacing-md: 1.5rem;
+  --spacing-lg: 2.5rem;
+  --spacing-xl: 4rem;
+  --max-width: 1200px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --neutral: #1d2226;
+    --surface: #283340;
+    --text-primary: #f5f5f5;
+    --text-secondary: #aab8c2;
+    --border: #38444d;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.3);
+  }
+}
+
+:root[data-theme="dark"] {
+  --neutral: #1d2226;
+  --surface: #283340;
+  --text-primary: #f5f5f5;
+  --text-secondary: #aab8c2;
+  --border: #38444d;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background: var(--neutral);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--spacing-md);
+}
+
+/* Typography */
+h1, h2, h3, h4 {
+  font-family: 'Source Sans Pro', sans-serif;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: var(--spacing-sm);
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: var(--spacing-sm);
+}
+
+h2 {
+  font-size: 1.75rem;
+  margin-top: var(--spacing-lg);
+  padding-bottom: var(--spacing-xs);
+  border-bottom: 2px solid var(--border);
+}
+
+h3 {
+  font-size: 1.25rem;
+  margin-top: var(--spacing-md);
+}
+
+p {
+  margin-bottom: var(--spacing-sm);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--accent-dark);
+  text-decoration: underline;
+}
+
+/* Header & Hero */
+.hero {
+  background: var(--surface);
+  padding: var(--spacing-xl) 0;
+  margin-bottom: var(--spacing-xl);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent) 0%, #7e57c2 100%);
+}
+
+.hero-content {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 var(--spacing-md);
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  background: rgba(10, 102, 194, 0.1);
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: 50px;
+  margin-bottom: var(--spacing-md);
+}
+
+.hero p {
+  font-size: 1.125rem;
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin: 0 auto var(--spacing-lg);
+}
+
+/* Card Layout */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: var(--spacing-md);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.card:nth-child(1) .card-icon {
+  background: rgba(10, 102, 194, 0.1);
+  color: var(--accent);
+}
+
+.card:nth-child(2) .card-icon {
+  background: rgba(5, 118, 66, 0.1);
+  color: var(--success);
+}
+
+.card:nth-child(3) .card-icon {
+  background: rgba(247, 201, 72, 0.1);
+  color: var(--warning);
+}
+
+.card h3 {
+  margin-top: 0;
+  margin-bottom: var(--spacing-xs);
+}
+
+.card p {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+}
+
+/* Code Blocks */
+pre {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--spacing-md);
+  overflow-x: auto;
+  margin: var(--spacing-md) 0;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  box-shadow: var(--shadow);
+}
+
+code {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 0.875em;
+  padding: 0.2em 0.4em;
+  background: var(--neutral);
+  border-radius: 4px;
+  color: var(--accent);
+}
+
+pre code {
+  padding: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+/* Feature Sections */
+.feature-section {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+  box-shadow: var(--shadow);
+}
+
+.feature-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
+.feature-number {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-md);
+  margin: var(--spacing-lg) 0;
+}
+
+.stat {
+  text-align: center;
+  padding: var(--spacing-md);
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.stat-value {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: var(--spacing-xs);
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Callouts */
+.callout {
+  padding: var(--spacing-md);
+  border-radius: var(--radius);
+  margin: var(--spacing-lg) 0;
+  border-left: 4px solid var(--accent);
+  background: rgba(10, 102, 194, 0.05);
+}
+
+.callout.warning {
+  border-left-color: var(--warning);
+  background: rgba(247, 201, 72, 0.1);
+}
+
+.callout.danger {
+  border-left-color: var(--danger);
+  background: rgba(201, 55, 44, 0.1);
+}
+
+.callout h4 {
+  margin-top: 0;
+  color: inherit;
+}
+
+/* Implementation Steps */
+.steps {
+  counter-reset: step-counter;
+  margin: var(--spacing-lg) 0;
+}
+
+.step {
+  position: relative;
+  padding-left: calc(var(--spacing-lg) * 2);
+  margin-bottom: var(--spacing-lg);
+  counter-increment: step-counter;
+}
+
+.step::before {
+  content: counter(step-counter);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--spacing-lg) * 1.2);
+  height: calc(var(--spacing-lg) * 1.2);
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-family: 'Source Sans Pro', sans-serif;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: var(--spacing-xl) 0;
+  margin-top: var(--spacing-xl);
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.footer a {
+  color: var(--accent);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 2rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .steps {
+    margin-left: 0;
+  }
+
+  .step {
+    padding-left: calc(var(--spacing-md) * 2);
+  }
+
+  .step::before {
+    width: calc(var(--spacing-md) * 1.2);
+    height: calc(var(--spacing-md) * 1.2);
+  }
+}
+</style>
+
+<div class="container">
+  <header class="hero">
+    <span class="eyebrow">Sprint 6 Implementation</span>
+    <h1>LinkedIn Anti‑Ban Techniques</h1>
+    <p>How to safely reverse‑engineer LinkedIn's Voyager API without triggering account restrictions. A technical guide to session integrity, request spoofing, and behavioral mimicry.</p>
+  </header>
+
+  <section class="stats-grid">
+    <div class="stat">
+      <div class="stat-value">3</div>
+      <div class="stat-label">Stealth Features</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">500‑2000ms</div>
+      <div class="stat-label">Human Delay Range</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">6</div>
+      <div class="stat-label">User‑Agent Rotations</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">100%</div>
+      <div class="stat-label">CSRF Validation</div>
+    </div>
+  </section>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">🛡️</div>
+        <div>
+          <h3>CSRF Token Injection</h3>
+          <p>Header‑level session validation</p>
+        </div>
+      </div>
+      <p>LinkedIn's Voyager API validates every request against a CSRF token that must match the JSESSIONID cookie value. Our implementation automatically extracts and injects this token, ensuring session integrity matches legitimate browser traffic.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">⏱️</div>
+        <div>
+          <h3>Human Delay (Jitter)</h3>
+          <p>Randomized request timing</p>
+        </div>
+      </div>
+      <p>Machines request instantly; humans click, wait, and load. We introduce random delays between 500‑2000ms before each API call, eliminating the robotic request‑response cadence that triggers LinkedIn's rate‑limiting and behavioral analysis systems.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">🔄</div>
+        <div>
+          <h3>User‑Agent Rotation</h3>
+          <p>Dynamic browser fingerprinting</p>
+        </div>
+      </div>
+      <p>Static User‑Agents create detectable patterns. Our system rotates between six common desktop browsers (Chrome, Safari, Edge, Firefox) across macOS and Windows, mimicking diverse real‑world browsing sessions and avoiding fingerprint‑based detection.</p>
+    </div>
+  </div>
+
+  <section class="feature-section">
+    <div class="feature-header">
+      <div class="feature-number">1</div>
+      <h2>CSRF Token Injection</h2>
+    </div>
+
+    <p>LinkedIn's security layer expects the <code>csrf-token</code> header to exactly match the <code>JSESSIONID</code> cookie value (minus any surrounding quotes). This validation ensures requests originate from authenticated browser sessions.</p>
+
+    <h3>Implementation</h3>
+    <pre><code>/**
+ * Extract CSRF token from JSESSIONID cookie
+ * LinkedIn requires the csrf-token header to match the JSESSIONID value
+ */
+_getCsrfToken() {
+  const jsessionId = this.cookies.JSESSIONID;
+  // Remove quotes if present
+  return jsessionId ? jsessionId.replace(/"/g, '') : null;
+}
+
+/**
+ * Make authenticated request with CSRF token
+ */
+async request(endpoint, options = {}) {
+  const csrfToken = this._getCsrfToken();
+
+  const config = {
+    headers: {
+      ...this.headers,
+      'Cookie': this._getCookieString(),
+      ...(csrfToken && { 'csrf-token': csrfToken }),
+    },
+  };
+
+  return await axios(config);
+}</code></pre>
+
+    <div class="callout">
+      <h4>⚠️ Critical Note</h4>
+      <p>The <code>JSESSIONID</code> cookie often arrives with surrounding quotes (e.g., <code>"ajax:123456789"</code>). Our implementation strips these quotes before injecting the token. Without this exact match, requests return 401 Unauthorized even with valid session cookies.</p>
+    </div>
+  </section>
+
+  <section class="feature-section">
+    <div class="feature-header">
+      <div class="feature-number">2</div>
+      <h2>Human Delay (Jitter)</h2>
+    </div>
+
+    <p>Behavioral analysis systems monitor request timing patterns. Instantaneous, perfectly‑spaced requests are a clear machine signature. Human‑like jitter adds organic randomness to request cadence.</p>
+
+    <h3>Implementation</h3>
+    <pre><code>/**
+ * Add human-like delay (jitter) before making requests
+ * Randomized delay between min and max milliseconds
+ */
+async _humanDelay(min = 500, max = 2000) {
+  const delay = Math.floor(Math.random() * (max - min + 1)) + min;
+  logger.debug(`Adding human delay: ${delay}ms`);
+  return new Promise(resolve => setTimeout(resolve, delay));
+}
+
+/**
+ * Every request now includes a delay
+ */
+async request(endpoint, options = {}) {
+  // Add human-like delay before making the request
+  await this._humanDelay();
+
+  // ... rest of request logic
+}</code></pre>
+
+    <div class="callout">
+      <h4>🎯 Timing Strategy</h4>
+      <p>The 500‑2000ms range represents natural human interaction times for profile browsing. For production use, consider adjusting the range based on usage patterns: 1000‑3000ms for conservative scraping, 300‑1000ms for aggressive but still human‑like patterns.</p>
+    </div>
+  </section>
+
+  <section class="feature-section">
+    <div class="feature-header">
+      <div class="feature-number">3</div>
+      <h2>User‑Agent Rotation</h2>
+    </div>
+
+    <p>User‑Agent strings provide browser and OS fingerprinting. Rotating between legitimate agents creates the appearance of diverse client devices accessing LinkedIn's API.</p>
+
+    <h3>Implementation</h3>
+    <pre><code>/**
+ * Get a random User-Agent from a pool of common desktop browsers
+ */
+_getRandomUserAgent() {
+  const userAgents = [
+    // Chrome on macOS
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    // Chrome on Windows
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    // Safari on macOS
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15',
+    // Edge on Windows
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0',
+    // Firefox on macOS
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:121.0) Gecko/20100101 Firefox/121.0',
+    // Firefox on Windows
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0',
+  ];
+
+  return userAgents[Math.floor(Math.random() * userAgents.length)];
+}</code></pre>
+
+    <div class="callout warning">
+      <h4>🔄 Update Cadence</h4>
+      <p>User‑Agent strings become outdated as browsers release new versions. Regularly update the pool with current browser versions. Consider adding mobile User‑Agents for additional diversity if your use case supports it.</p>
+    </div>
+  </section>
+
+  <section class="feature-section">
+    <h2>Implementation Steps</h2>
+
+    <div class="steps">
+      <div class="step">
+        <h3>1. Session Harvesting</h3>
+        <p>Authenticate to LinkedIn in a real browser, extract <code>li_at</code> and <code>JSESSIONID</code> cookies from DevTools → Application → Cookies. These provide the authenticated session foundation.</p>
+      </div>
+
+      <div class="step">
+        <h3>2. Header Reconstruction</h3>
+        <p>Use browser DevTools Network tab to capture the exact headers LinkedIn's frontend sends to Voyager endpoints. Replicate proprietary headers like <code>x-restli-protocol-version</code> and <code>x-li-page-instance</code>.</p>
+      </div>
+
+      <div class="step">
+        <h3>3. CSRF Integration</h3>
+        <p>Inject the extracted JSESSIONID value (minus quotes) as the <code>csrf-token</code> header. Validate with a test request to <code>/me</code> endpoint before proceeding to profile scraping.</p>
+      </div>
+
+      <div class="step">
+        <h3>4. Velocity Controls</h3>
+        <p>Implement both server‑side rate limiting (100 req/min) and client‑side caching (24‑hour TTL). Add human‑like jitter before each API call to break predictable timing patterns.</p>
+      </div>
+
+      <div class="step">
+        <h3>5. Fingerprint Rotation</h3>
+        <p>Deploy User‑Agent rotation to present as multiple legitimate browsers. Consider additional rotation strategies: IP addresses (if using proxies) and request referrer headers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature-section">
+    <h2>Testing & Validation</h2>
+
+    <p>Each anti‑ban feature includes corresponding unit tests to ensure proper functionality:</p>
+
+    <pre><code>// Test CSRF token extraction
+test('should extract CSRF token from JSESSIONID cookie', () => {
+  const csrfToken = client._getCsrfToken();
+  expect(csrfToken).toBe('mock_jsessionid_cookie');
+});
+
+// Test human delay functionality
+test('should delay for random interval', async () => {
+  jest.useFakeTimers();
+  const delayPromise = client._humanDelay(100, 200);
+
+  jest.advanceTimersByTime(100);
+  expect(Promise).toBePending();
+
+  jest.advanceTimersByTime(100);
+  await delayPromise;
+  expect(Promise).toBeResolved();
+});
+
+// Test User-Agent rotation
+test('should rotate between different user agents', () => {
+  const userAgents = new Set();
+
+  for (let i = 0; i < 50; i++) {
+    const tempClient = new LinkedInClient();
+    userAgents.add(tempClient.headers['User-Agent']);
+  }
+
+  expect(userAgents.size).toBeGreaterThan(1);
+});</code></pre>
+
+    <div class="callout danger">
+      <h4>🚨 Risk Assessment</h4>
+      <p>Even with perfect technical implementation, scraping LinkedIn violates their Terms of Service. Use this knowledge for:</p>
+      <ul>
+        <li>Educational reverse‑engineering projects</li>
+        <li>Security research and vulnerability analysis</li>
+        <li>Developing compliant alternatives using LinkedIn's official Marketing API</li>
+        <li>Understanding modern anti‑scraping techniques</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>LinkedIn Anti‑Ban Techniques • Implementation Guide • Sprint 6</p>
+    <p>Built as part of the LinkedIn Profile API project • <a href="#">View Source</a> • <a href="#">API Documentation</a></p>
+    <p style="margin-top: 1rem; font-size: 0.75rem; color: var(--text-secondary);">⚠️ For educational and research purposes only. Respect platform terms and privacy policies.</p>
+  </footer>
+</div>
+
+<script>
+// Theme toggle for demonstration
+document.addEventListener('DOMContentLoaded', () => {
+  const html = document.documentElement;
+
+  // Check for saved theme preference
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme) {
+    html.setAttribute('data-theme', savedTheme);
+  }
+
+  // Create theme toggle if not present
+  if (!document.querySelector('.theme-toggle')) {
+    const themeToggle = document.createElement('button');
+    themeToggle.className = 'theme-toggle';
+    themeToggle.innerHTML = '🌓';
+    themeToggle.style.cssText = `
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      width: 3rem;
+      height: 3rem;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      font-size: 1.25rem;
+      cursor: pointer;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    `;
+
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = html.getAttribute('data-theme');
+      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    });
+
+    document.body.appendChild(themeToggle);
+  }
+});
+</script>

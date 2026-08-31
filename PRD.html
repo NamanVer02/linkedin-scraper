@@ -1,0 +1,584 @@
+<title>LinkedIn Profile API - PRD</title>
+<style>
+  :root {
+    --text: #1a1a1a;
+    --bg: #f8f9fa;
+    --border: #e0e0e0;
+    --primary: #4f46e5;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --text: #f0f0f0;
+      --bg: #1a1a1a;
+      --border: #333;
+      --primary: #818cf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --text: #f0f0f0;
+    --bg: #1a1a1a;
+    --border: #333;
+    --primary: #818cf8;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #f87171;
+  }
+
+  body {
+    color: var(--text);
+    background: var(--bg);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  h1, h2, h3 { margin-top: 2rem; margin-bottom: 1rem; }
+  h1 { border-bottom: 3px solid var(--primary); padding-bottom: 0.5rem; }
+  h2 { color: var(--primary); }
+  h3 { color: var(--primary); font-size: 1.1rem; }
+
+  .section {
+    background: rgba(79, 70, 229, 0.05);
+    border-left: 4px solid var(--primary);
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    border-radius: 0.5rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+  }
+
+  .tag {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.85rem;
+    margin: 0.25rem;
+  }
+
+  .tag.success { background: var(--success); }
+  .tag.warning { background: var(--warning); }
+  .tag.danger { background: var(--danger); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+  }
+
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.75rem;
+    text-align: left;
+  }
+
+  th {
+    background: var(--primary);
+    color: white;
+  }
+
+  code {
+    background: rgba(0,0,0,0.05);
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.25rem;
+    font-family: 'Courier New', monospace;
+  }
+
+  pre {
+    background: rgba(0,0,0,0.1);
+    border: 1px solid var(--border);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+  }
+
+  .success { color: var(--success); }
+  .warning { color: var(--warning); }
+  .danger { color: var(--danger); }
+
+  ul, ol { margin: 1rem 0; padding-left: 2rem; }
+  li { margin: 0.5rem 0; }
+
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+  }
+
+  .timeline li {
+    list-style: none;
+    margin-bottom: 1.5rem;
+    border-left: 2px solid var(--primary);
+    padding-left: 1rem;
+  }
+
+  .timeline li::before {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: var(--primary);
+    border-radius: 50%;
+    left: -7px;
+    top: 0.25rem;
+  }
+</style>
+
+<h1>📋 LinkedIn Profile API - Product Requirements Document</h1>
+
+<div class="section">
+  <p><strong>Project Name:</strong> LinkedIn Profile API</p>
+  <p><strong>Challenge:</strong> Tross Hiring Challenge - Build a reverse-engineered LinkedIn Profile scraper API</p>
+  <p><strong>Candidate:</strong> namanver</p>
+  <p><strong>Type:</strong> Backend API Service + Public GitHub Repository</p>
+</div>
+
+<h2>1. Executive Summary</h2>
+<p>Build a <strong>publicly hosted REST API</strong> that accepts a LinkedIn profile URL and returns comprehensive profile information as structured JSON. The solution must:</p>
+<ul>
+  <li>Reverse-engineer LinkedIn's internal APIs (no browser automation)</li>
+  <li>Deploy on HTTPS</li>
+  <li>Return structured data (name, headline, experience, skills, etc.)</li>
+  <li>Keep credentials out of the public repository</li>
+  <li>Include documentation and known limitations</li>
+</ul>
+
+<h2>2. Problem Statement</h2>
+<p>LinkedIn does not provide a public API for scraping profile data. However, the LinkedIn web application uses internal APIs to fetch profile information. This project reverse-engineers those APIs to build a legitimate data extraction service that can be used for recruitment, market research, and talent analysis.</p>
+
+<h2>3. Goals & Success Criteria</h2>
+<div class="grid">
+  <div class="card">
+    <h3>✅ Functional Goals</h3>
+    <ul>
+      <li>Extract profile data via LinkedIn API calls</li>
+      <li>Parse and normalize data into JSON</li>
+      <li>Support profile URL input validation</li>
+      <li>Handle authentication (LinkedIn credentials)</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>⚙️ Technical Goals</h3>
+    <ul>
+      <li>Deploy on public HTTPS endpoint</li>
+      <li>Implement rate limiting & caching</li>
+      <li>Use environment variables for secrets</li>
+      <li>Add comprehensive error handling</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>📚 Documentation Goals</h3>
+    <ul>
+      <li>Complete API documentation</li>
+      <li>Setup & deployment instructions</li>
+      <li>Known limitations & constraints</li>
+      <li>Reverse-engineering approach explained</li>
+    </ul>
+  </div>
+</div>
+
+<h2>4. User Stories</h2>
+
+<h3>Story 1: Extract Profile Data from URL</h3>
+<pre><strong>As a</strong> recruitment tool user
+<strong>I want to</strong> submit a LinkedIn profile URL to the API
+<strong>So that</strong> I can get structured profile information for analysis
+
+<strong>Acceptance Criteria:</strong>
+✓ API accepts LinkedIn profile URL as query parameter
+✓ Returns normalized JSON with profile fields
+✓ Validates URL format before processing
+✓ Returns 400 error for invalid URLs
+✓ Response includes timestamp and request ID</pre>
+
+<h3>Story 2: Return Comprehensive Profile Data</h3>
+<pre><strong>As a</strong> data analyst
+<strong>I want</strong> the API to return detailed profile information
+<strong>So that</strong> I can analyze candidate qualifications
+
+<strong>Acceptance Criteria:</strong>
+✓ Returns: name, headline, location, about
+✓ Returns: experience, education, skills
+✓ Returns: certifications, languages, profile images
+✓ Fields are optional (handle missing data gracefully)
+✓ Timestamps for data freshness</pre>
+
+<h3>Story 3: Authentication & Security</h3>
+<pre><strong>As a</strong> system operator
+<strong>I want</strong> credentials to be kept secure
+<strong>So that</strong> the API remains private and safe
+
+<strong>Acceptance Criteria:</strong>
+✓ LinkedIn credentials stored in environment variables
+✓ Credentials NEVER in GitHub repository
+✓ API key for public endpoints (future)
+✓ HTTPS only deployment
+✓ Rate limiting to prevent abuse</pre>
+
+<h2>5. Data Model - Response Schema</h2>
+
+<pre><code>{
+  "success": true,
+  "data": {
+    "profile": {
+      "id": "string (LinkedIn user ID)",
+      "firstName": "string",
+      "lastName": "string",
+      "headline": "string",
+      "location": {
+        "city": "string",
+        "state": "string",
+        "country": "string"
+      },
+      "profileImage": {
+        "url": "string",
+        "alt": "string"
+      },
+      "backgroundImage": "string (optional)",
+      "about": "string (optional)",
+      "websiteUrl": "string (optional)",
+      "publicIdentifier": "string"
+    },
+    "experience": [
+      {
+        "id": "string",
+        "title": "string",
+        "company": "string",
+        "companyId": "string (optional)",
+        "location": "string (optional)",
+        "startDate": { "month": int, "year": int },
+        "endDate": { "month": int, "year": int } OR null,
+        "isCurrent": boolean,
+        "description": "string (optional)"
+      }
+    ],
+    "education": [
+      {
+        "id": "string",
+        "school": "string",
+        "degree": "string",
+        "fieldOfStudy": "string (optional)",
+        "startDate": { "year": int },
+        "endDate": { "year": int } OR null,
+        "grade": "string (optional)",
+        "activities": "string (optional)"
+      }
+    ],
+    "skills": [
+      {
+        "name": "string",
+        "endorsementCount": int
+      }
+    ],
+    "certifications": [
+      {
+        "name": "string",
+        "issuer": "string",
+        "issueDate": { "month": int, "year": int },
+        "expirationDate": { "month": int, "year": int } OR null,
+        "credentialUrl": "string (optional)",
+        "credentialId": "string (optional)"
+      }
+    ],
+    "languages": [
+      {
+        "name": "string",
+        "proficiency": "enum (ELEMENTARY, LIMITED, PROFESSIONAL, FULL_PROFESSIONAL, NATIVE_OR_BILINGUAL)"
+      }
+    ]
+  },
+  "metadata": {
+    "requestId": "string (UUID)",
+    "scrapedAt": "ISO8601 timestamp",
+    "cacheHit": boolean,
+    "cacheExpiresAt": "ISO8601 timestamp (optional)"
+  },
+  "errors": []
+}</code></pre>
+
+<h2>6. Technical Requirements</h2>
+
+<h3>6.1 API Endpoints</h3>
+<table>
+  <tr>
+    <th>Endpoint</th>
+    <th>Method</th>
+    <th>Purpose</th>
+    <th>Rate Limit</th>
+  </tr>
+  <tr>
+    <td><code>/api/profile</code></td>
+    <td>GET</td>
+    <td>Fetch profile by URL</td>
+    <td>100/min per IP</td>
+  </tr>
+  <tr>
+    <td><code>/api/health</code></td>
+    <td>GET</td>
+    <td>Health check</td>
+    <td>Unlimited</td>
+  </tr>
+  <tr>
+    <td><code>/api/docs</code></td>
+    <td>GET</td>
+    <td>OpenAPI/Swagger docs</td>
+    <td>Unlimited</td>
+  </tr>
+</table>
+
+<h3>6.2 Query Parameters</h3>
+<table>
+  <tr>
+    <th>Parameter</th>
+    <th>Type</th>
+    <th>Required</th>
+    <th>Example</th>
+  </tr>
+  <tr>
+    <td><code>url</code></td>
+    <td>string (URL)</td>
+    <td>Yes</td>
+    <td>https://www.linkedin.com/in/username/</td>
+  </tr>
+  <tr>
+    <td><code>cache</code></td>
+    <td>boolean</td>
+    <td>No (default: true)</td>
+    <td>false</td>
+  </tr>
+  <tr>
+    <td><code>fields</code></td>
+    <td>comma-separated</td>
+    <td>No (default: all)</td>
+    <td>profile,experience,skills</td>
+  </tr>
+</table>
+
+<h3>6.3 Error Handling</h3>
+<table>
+  <tr>
+    <th>Status Code</th>
+    <th>Scenario</th>
+    <th>Response</th>
+  </tr>
+  <tr>
+    <td>200 OK</td>
+    <td>Profile found and scraped</td>
+    <td>Full profile JSON</td>
+  </tr>
+  <tr>
+    <td>400 Bad Request</td>
+    <td>Invalid URL or missing parameters</td>
+    <td>Error message with suggestions</td>
+  </tr>
+  <tr>
+    <td>404 Not Found</td>
+    <td>Profile URL doesn't exist</td>
+    <td>Profile not found error</td>
+  </tr>
+  <tr>
+    <td>429 Too Many Requests</td>
+    <td>Rate limit exceeded</td>
+    <td>Retry-After header + message</td>
+  </tr>
+  <tr>
+    <td>500 Server Error</td>
+    <td>API or scraping error</td>
+    <td>Error details + support contact</td>
+  </tr>
+</table>
+
+<h2>7. Technical Stack (Recommended)</h2>
+<div class="grid">
+  <div class="card">
+    <h3>Backend</h3>
+    <ul>
+      <li><strong>Runtime:</strong> Node.js 18+</li>
+      <li><strong>Framework:</strong> Express.js or Fastify</li>
+      <li><strong>HTTP Client:</strong> node-fetch or axios</li>
+      <li><strong>Auth:</strong> LinkedIn session cookies</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Data Processing</h3>
+    <ul>
+      <li><strong>Parsing:</strong> cheerio or custom JSON parsing</li>
+      <li><strong>Validation:</strong> joi or zod</li>
+      <li><strong>Caching:</strong> Redis or in-memory cache</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Deployment</h3>
+    <ul>
+      <li><strong>Hosting:</strong> Heroku, Railway, or Vercel</li>
+      <li><strong>HTTPS:</strong> Built-in (automatic)</li>
+      <li><strong>Environment:</strong> Node.js runtime</li>
+    </ul>
+  </div>
+</div>
+
+<h2>8. Known Limitations & Constraints</h2>
+<div class="section">
+  <h3>⚠️ LinkedIn API Constraints</h3>
+  <ul>
+    <li><span class="danger">Session-based authentication:</span> Uses LinkedIn session cookies (may require 2FA for account security)</li>
+    <li><span class="danger">Rate limiting:</span> LinkedIn enforces rate limits; API will respect these</li>
+    <li><span class="warning">Data freshness:</span> Profile data cached to reduce API calls (cache TTL: 24-48 hours)</li>
+    <li><span class="warning">Incomplete profiles:</span> Some fields may be missing or hidden by user privacy settings</li>
+    <li><span class="warning">LinkedIn changes:</span> API endpoints or response format may change without notice</li>
+  </ul>
+</div>
+
+<h2>9. Reverse Engineering Approach</h2>
+<div class="section">
+  <h3>📡 How We'll Extract Data</h3>
+  <ol class="timeline">
+    <li><strong>LinkedIn Session:</strong> Authenticate using LinkedIn credentials to establish a valid session</li>
+    <li><strong>API Endpoints:</strong> Identify LinkedIn's internal API endpoints that return profile JSON (e.g., <code>/voyager/api/identity/profiles/</code>)</li>
+    <li><strong>Network Analysis:</strong> Reverse-engineer request/response patterns by analyzing network traffic</li>
+    <li><strong>Data Extraction:</strong> Parse JSON responses to extract structured profile fields</li>
+    <li><strong>Normalization:</strong> Convert LinkedIn's data format into our standardized schema</li>
+    <li><strong>Error Handling:</strong> Gracefully handle rate limits, authentication failures, and missing data</li>
+  </ol>
+</div>
+
+<h2>10. Development & Deployment Phases</h2>
+<div class="section">
+  <h3>Phase 1: Research & Setup (Sprint 1)</h3>
+  <ul>
+    <li>Analyze LinkedIn's network requests</li>
+    <li>Identify API endpoints and headers</li>
+    <li>Set up basic Node.js project structure</li>
+  </ul>
+
+  <h3>Phase 2: Core Scraping (Sprint 2)</h3>
+  <ul>
+    <li>Implement LinkedIn session management</li>
+    <li>Build profile data fetcher</li>
+    <li>Implement data parser & normalizer</li>
+  </ul>
+
+  <h3>Phase 3: API Development (Sprint 3)</h3>
+  <ul>
+    <li>Create Express/Fastify server</li>
+    <li>Implement <code>/api/profile</code> endpoint</li>
+    <li>Add caching layer</li>
+    <li>Add rate limiting</li>
+  </ul>
+
+  <h3>Phase 4: Testing & QA (Sprint 4)</h3>
+  <ul>
+    <li>Write unit & integration tests</li>
+    <li>Manual testing with real profiles</li>
+    <li>Error handling & edge cases</li>
+  </ul>
+
+  <h3>Phase 5: Deployment & Documentation (Sprint 5)</h3>
+  <ul>
+    <li>Deploy to public HTTPS endpoint</li>
+    <li>Write README & API docs</li>
+    <li>Publish to GitHub</li>
+  </ul>
+</div>
+
+<h2>11. Success Metrics</h2>
+<table>
+  <tr>
+    <th>Metric</th>
+    <th>Target</th>
+    <th>How to Measure</th>
+  </tr>
+  <tr>
+    <td>API Availability</td>
+    <td>99%+ uptime</td>
+    <td>Monitoring service / status page</td>
+  </tr>
+  <tr>
+    <td>Response Time</td>
+    <td>&lt;5s (cached), &lt;10s (fresh)</td>
+    <td>API response headers / logs</td>
+  </tr>
+  <tr>
+    <td>Data Accuracy</td>
+    <td>95%+ field extraction rate</td>
+    <td>Manual verification on test profiles</td>
+  </tr>
+  <tr>
+    <td>Documentation Quality</td>
+    <td>Clear setup & API docs</td>
+    <td>README completeness score</td>
+  </tr>
+  <tr>
+    <td>Code Quality</td>
+    <td>Covered with tests</td>
+    <td>Test coverage report (&gt;80%)</td>
+  </tr>
+</table>
+
+<h2>12. Repository Structure</h2>
+<pre><code>linkedin-scraper-api/
+├── README.md                 # Setup, API docs, approach
+├── .gitignore                # Exclude .env, node_modules
+├── .env.example              # Template for secrets
+├── package.json              # Dependencies
+├── src/
+│   ├── index.js             # Server entry point
+│   ├── config.js            # Configuration & env vars
+│   ├── routes/
+│   │   ├── profile.js       # GET /api/profile endpoint
+│   │   ├── health.js        # GET /api/health endpoint
+│   │   └── docs.js          # GET /api/docs endpoint
+│   ├── scrapers/
+│   │   ├── linkedinClient.js # LinkedIn API session manager
+│   │   ├── profileScraper.js # Profile data fetcher
+│   │   └── parser.js         # Data normalization
+│   ├── middleware/
+│   │   ├── rateLimiter.js   # Rate limiting
+│   │   ├── errorHandler.js  # Error handling
+│   │   └── validation.js    # Input validation
+│   ├── cache/
+│   │   └── cache.js         # Caching layer
+│   └── utils/
+│       ├── logger.js        # Logging
+│       └── constants.js     # App constants
+├── tests/
+│   ├── profile.test.js      # API endpoint tests
+│   ├── scraper.test.js      # Scraper logic tests
+│   └── parser.test.js       # Parser tests
+└── deploy/
+    ├── Procfile             # Heroku deployment
+    └── Dockerfile           # Docker image (optional)</code></pre>
+
+<h2>13. Next Steps</h2>
+<div class="section">
+  <p>✅ <strong>PRD Complete!</strong> You now have a clear vision of the project.</p>
+  <p>🏗️ <strong>Next:</strong> We'll move to <strong>Architecture Design</strong> where we'll:</p>
+  <ul>
+    <li>Design the system components (scraper, API, cache)</li>
+    <li>Define how LinkedIn API calls work</li>
+    <li>Plan the data flow and error handling</li>
+  </ul>
+</div>
+

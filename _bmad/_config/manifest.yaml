@@ -1,0 +1,23 @@
+installation:
+  version: 6.11.0
+  installDate: 2026-08-30T08:20:00.000Z
+  lastUpdated: 2026-08-30T08:20:00.000Z
+modules:
+  - name: core
+    version: 6.11.0
+    installDate: 2026-08-30T08:20:00.000Z
+    lastUpdated: 2026-08-30T08:20:00.000Z
+    source: built-in
+  - name: bmm
+    version: 6.11.0
+    installDate: 2026-08-30T08:20:00.000Z
+    lastUpdated: 2026-08-30T08:20:00.000Z
+    source: built-in
+  - name: bmb
+    version: 6.11.0
+    installDate: 2026-08-30T08:20:00.000Z
+    lastUpdated: 2026-08-30T08:20:00.000Z
+    source: built-in
+ides:
+  - name: claude-code
+    skillsDir: .claude/skills

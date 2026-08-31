@@ -1,0 +1,50 @@
+{
+  "version": "6.11.0",
+  "projectName": "linkedin-scraper",
+  "projectRoot": "/Users/namanver/Dev/linkedin-scraper",
+  "installDir": "_bmad",
+  "modules": ["bmm", "bmb"],
+  "tools": ["claude-code"],
+  "userName": "namanver",
+  "communicationLanguage": "English",
+  "documentOutputLanguage": "English",
+  "outputFolder": "_bmad-output",
+  "agents": {
+    "pm": {
+      "enabled": true,
+      "role": "Project Manager",
+      "description": "Manages project requirements and planning"
+    },
+    "architect": {
+      "enabled": true,
+      "role": "Software Architect",
+      "description": "Designs system architecture and technical decisions"
+    },
+    "developer": {
+      "enabled": true,
+      "role": "Developer",
+      "description": "Implements code and features"
+    },
+    "qa": {
+      "enabled": true,
+      "role": "QA Engineer",
+      "description": "Tests and ensures code quality"
+    }
+  },
+  "skills": {
+    "bmm": {
+      "name": "BMM Skills",
+      "path": ".claude/skills/bmm"
+    },
+    "bmb": {
+      "name": "BMB Build",
+      "path": ".claude/skills/bmb"
+    }
+  },
+  "integrations": {
+    "claudeCode": {
+      "enabled": true,
+      "skillsDir": ".claude/skills"
+    }
+  }
+}

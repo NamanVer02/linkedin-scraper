@@ -1,0 +1,869 @@
+<title>LinkedIn Profile API — PRD</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --linkedin-blue: #0A66C2;
+    --charcoal: #1a1a1a;
+    --light-grey: #f3f6f8;
+    --border-grey: #dfe3e6;
+    --success: #2e7d32;
+    --warning: #f57c00;
+    --danger: #d32f2f;
+    --text: #1a1a1a;
+    --text-muted: #5f6368;
+    --bg: #ffffff;
+    --bg-subtle: #f8f9fa;
+    --code-bg: #f5f5f5;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --charcoal: #f0f0f0;
+      --light-grey: #1e1e1e;
+      --border-grey: #333333;
+      --text: #f0f0f0;
+      --text-muted: #9aa0a6;
+      --bg: #121212;
+      --bg-subtle: #1a1a1a;
+      --code-bg: #2a2a2a;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --charcoal: #f0f0f0;
+    --light-grey: #1e1e1e;
+    --border-grey: #333333;
+    --text: #f0f0f0;
+    --text-muted: #9aa0a6;
+    --bg: #121212;
+    --bg-subtle: #1a1a1a;
+    --code-bg: #2a2a2a;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+    font-size: 16px;
+  }
+
+  .container {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+  }
+
+  aside {
+    background: var(--bg-subtle);
+    border-right: 1px solid var(--border-grey);
+    padding: 2rem 1.5rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  aside h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  aside .subtitle {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    font-weight: 400;
+  }
+
+  nav ul {
+    list-style: none;
+  }
+
+  nav li {
+    margin-bottom: 0.5rem;
+  }
+
+  nav a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  nav a:hover {
+    background: var(--bg);
+    color: var(--linkedin-blue);
+  }
+
+  main {
+    padding: 3rem 4rem;
+    max-width: 1100px;
+  }
+
+  h2 {
+    font-size: 1.875rem;
+    font-weight: 700;
+    margin-top: 3rem;
+    margin-bottom: 1rem;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  h2:first-child {
+    margin-top: 0;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    color: var(--linkedin-blue);
+    text-wrap: balance;
+  }
+
+  p {
+    margin-bottom: 1rem;
+    color: var(--text);
+    max-width: 70ch;
+  }
+
+  .lead {
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+  }
+
+  .card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-grey);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-header h3 {
+    margin: 0;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.25rem 0.625rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .badge.primary {
+    background: var(--linkedin-blue);
+    color: white;
+  }
+
+  .badge.success {
+    background: var(--success);
+    color: white;
+  }
+
+  .badge.warning {
+    background: var(--warning);
+    color: white;
+  }
+
+  .badge.danger {
+    background: var(--danger);
+    color: white;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  ul, ol {
+    margin-left: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  li {
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.9375rem;
+  }
+
+  thead {
+    background: var(--linkedin-blue);
+    color: white;
+  }
+
+  th {
+    text-align: left;
+    padding: 0.875rem 1rem;
+    font-weight: 600;
+    border-bottom: 2px solid var(--linkedin-blue);
+  }
+
+  td {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--border-grey);
+  }
+
+  tbody tr:hover {
+    background: var(--bg-subtle);
+  }
+
+  code {
+    font-family: 'IBM Plex Mono', 'Courier New', monospace;
+    background: var(--code-bg);
+    padding: 0.2rem 0.4rem;
+    border-radius: 3px;
+    font-size: 0.875em;
+    color: var(--text);
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border-grey);
+    border-radius: 6px;
+    padding: 1.25rem;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  pre code {
+    background: none;
+    padding: 0;
+  }
+
+  .meta-info {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    padding: 1.5rem;
+    background: var(--light-grey);
+    border-left: 4px solid var(--linkedin-blue);
+    border-radius: 4px;
+    margin-bottom: 2rem;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .meta-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .meta-value {
+    font-size: 0.9375rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: 2rem;
+    margin: 1.5rem 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.5rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: var(--border-grey);
+  }
+
+  .timeline-item {
+    position: relative;
+    padding-bottom: 1.5rem;
+    list-style: none;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -1.5rem;
+    top: 0.25rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--linkedin-blue);
+    border: 2px solid var(--bg);
+  }
+
+  .warning-box {
+    background: rgba(245, 124, 0, 0.1);
+    border-left: 4px solid var(--warning);
+    padding: 1rem 1.25rem;
+    border-radius: 4px;
+    margin: 1.5rem 0;
+  }
+
+  .warning-box h4 {
+    color: var(--warning);
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .warning-box ul {
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      grid-template-columns: 1fr;
+    }
+
+    aside {
+      position: static;
+      height: auto;
+    }
+
+    main {
+      padding: 2rem 1.5rem;
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .meta-info {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="container">
+  <aside>
+    <h1>LinkedIn API</h1>
+    <p class="subtitle">Product Requirements</p>
+    <nav>
+      <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#goals">Goals & Success</a></li>
+        <li><a href="#requirements">Requirements</a></li>
+        <li><a href="#api-spec">API Specification</a></li>
+        <li><a href="#data-model">Data Model</a></li>
+        <li><a href="#tech-stack">Tech Stack</a></li>
+        <li><a href="#approach">Approach</a></li>
+        <li><a href="#limitations">Limitations</a></li>
+        <li><a href="#roadmap">Development Roadmap</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main>
+    <section id="overview">
+      <div class="meta-info">
+        <div class="meta-item">
+          <span class="meta-label">Project</span>
+          <span class="meta-value">LinkedIn Profile API</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Challenge</span>
+          <span class="meta-value">Tross Hiring Assignment</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Type</span>
+          <span class="meta-value">REST API Service</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Candidate</span>
+          <span class="meta-value">namanver</span>
+        </div>
+      </div>
+
+      <h2>Executive Summary</h2>
+      <p class="lead">Build a publicly hosted REST API that accepts a LinkedIn profile URL and returns comprehensive profile information as structured JSON by reverse-engineering LinkedIn's internal APIs.</p>
+
+      <div class="card">
+        <p><strong>Core Challenge:</strong> LinkedIn does not provide a public API for profile scraping. This project reverse-engineers LinkedIn's internal Voyager API endpoints to extract profile data without browser automation.</p>
+      </div>
+    </section>
+
+    <section id="goals">
+      <h2>Goals & Success Criteria</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Functional</h3>
+            <span class="badge primary">Required</span>
+          </div>
+          <ul>
+            <li>Accept LinkedIn profile URLs</li>
+            <li>Extract all public profile data</li>
+            <li>Return structured JSON response</li>
+            <li>Handle authentication securely</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Technical</h3>
+            <span class="badge success">Must Have</span>
+          </div>
+          <ul>
+            <li>Deploy on public HTTPS endpoint</li>
+            <li>Direct API calls (no browser)</li>
+            <li>Environment-based secrets</li>
+            <li>Rate limiting & caching</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Documentation</h3>
+            <span class="badge primary">Required</span>
+          </div>
+          <ul>
+            <li>Complete README with setup</li>
+            <li>API endpoint documentation</li>
+            <li>Known limitations disclosed</li>
+            <li>Reverse-engineering approach</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="requirements">
+      <h2>Assignment Requirements</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Requirement</th>
+            <th>Status</th>
+            <th>Implementation Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Deploy API publicly over HTTPS</td>
+            <td><span class="badge primary">Required</span></td>
+            <td>Heroku, Railway, or Vercel</td>
+          </tr>
+          <tr>
+            <td>Accept LinkedIn profile URL input</td>
+            <td><span class="badge primary">Required</span></td>
+            <td>GET endpoint with URL query param</td>
+          </tr>
+          <tr>
+            <td>Return structured JSON</td>
+            <td><span class="badge primary">Required</span></td>
+            <td>See data model section</td>
+          </tr>
+          <tr>
+            <td>Use LinkedIn credentials backend</td>
+            <td><span class="badge primary">Required</span></td>
+            <td>Session cookies via env vars</td>
+          </tr>
+          <tr>
+            <td>Public GitHub repository</td>
+            <td><span class="badge primary">Required</span></td>
+            <td>Complete source + documentation</td>
+          </tr>
+          <tr>
+            <td>No browser automation</td>
+            <td><span class="badge danger">Constraint</span></td>
+            <td>Direct API calls only</td>
+          </tr>
+          <tr>
+            <td>Secrets excluded from repo</td>
+            <td><span class="badge danger">Critical</span></td>
+            <td>.env file with .gitignore</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="api-spec">
+      <h2>API Specification</h2>
+
+      <h3>Endpoints</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Endpoint</th>
+            <th>Method</th>
+            <th>Description</th>
+            <th>Rate Limit</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>/api/profile</code></td>
+            <td>GET</td>
+            <td>Fetch profile data by URL</td>
+            <td>100/min per IP</td>
+          </tr>
+          <tr>
+            <td><code>/api/health</code></td>
+            <td>GET</td>
+            <td>Health check endpoint</td>
+            <td>Unlimited</td>
+          </tr>
+          <tr>
+            <td><code>/api/docs</code></td>
+            <td>GET</td>
+            <td>API documentation (Swagger)</td>
+            <td>Unlimited</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Query Parameters</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>url</code></td>
+            <td>string</td>
+            <td>Yes</td>
+            <td>https://www.linkedin.com/in/username/</td>
+          </tr>
+          <tr>
+            <td><code>cache</code></td>
+            <td>boolean</td>
+            <td>No</td>
+            <td>false (default: true)</td>
+          </tr>
+          <tr>
+            <td><code>fields</code></td>
+            <td>string</td>
+            <td>No</td>
+            <td>profile,experience,skills</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Response Codes</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Status</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>200</td>
+            <td>OK</td>
+            <td>Profile successfully retrieved</td>
+          </tr>
+          <tr>
+            <td>400</td>
+            <td>Bad Request</td>
+            <td>Invalid URL or parameters</td>
+          </tr>
+          <tr>
+            <td>404</td>
+            <td>Not Found</td>
+            <td>Profile does not exist</td>
+          </tr>
+          <tr>
+            <td>429</td>
+            <td>Too Many Requests</td>
+            <td>Rate limit exceeded</td>
+          </tr>
+          <tr>
+            <td>500</td>
+            <td>Server Error</td>
+            <td>Internal error or LinkedIn API issue</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="data-model">
+      <h2>Response Schema</h2>
+      <p>The API returns profile data in the following normalized JSON structure:</p>
+
+      <pre><code>{
+  "success": true,
+  "data": {
+    "profile": {
+      "id": "string",
+      "firstName": "string",
+      "lastName": "string",
+      "headline": "string",
+      "location": {
+        "city": "string",
+        "state": "string",
+        "country": "string"
+      },
+      "profileImage": {
+        "url": "string",
+        "alt": "string"
+      },
+      "about": "string",
+      "publicIdentifier": "string"
+    },
+    "experience": [
+      {
+        "title": "string",
+        "company": "string",
+        "startDate": { "month": 1, "year": 2020 },
+        "endDate": { "month": 12, "year": 2023 },
+        "isCurrent": false,
+        "description": "string"
+      }
+    ],
+    "education": [
+      {
+        "school": "string",
+        "degree": "string",
+        "fieldOfStudy": "string",
+        "startDate": { "year": 2016 },
+        "endDate": { "year": 2020 }
+      }
+    ],
+    "skills": [
+      {
+        "name": "string",
+        "endorsementCount": 42
+      }
+    ],
+    "certifications": [
+      {
+        "name": "string",
+        "issuer": "string",
+        "issueDate": { "month": 6, "year": 2022 },
+        "credentialUrl": "string"
+      }
+    ],
+    "languages": [
+      {
+        "name": "string",
+        "proficiency": "PROFESSIONAL"
+      }
+    ]
+  },
+  "metadata": {
+    "requestId": "uuid",
+    "scrapedAt": "2026-08-30T12:00:00Z",
+    "cacheHit": false
+  }
+}</code></pre>
+    </section>
+
+    <section id="tech-stack">
+      <h2>Recommended Tech Stack</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Backend Runtime</h3>
+          <ul>
+            <li><strong>Node.js</strong> 18+ with Express</li>
+            <li><strong>TypeScript</strong> for type safety</li>
+            <li><strong>axios</strong> for HTTP requests</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Data & Caching</h3>
+          <ul>
+            <li><strong>Redis</strong> for response cache</li>
+            <li><strong>Zod</strong> for schema validation</li>
+            <li><strong>Winston</strong> for logging</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Deployment</h3>
+          <ul>
+            <li><strong>Railway</strong> or Heroku hosting</li>
+            <li><strong>GitHub Actions</strong> for CI/CD</li>
+            <li><strong>Swagger</strong> for API docs</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="approach">
+      <h2>Reverse Engineering Approach</h2>
+      <p>This section outlines how we'll extract data from LinkedIn without using browser automation:</p>
+
+      <ol class="timeline">
+        <li class="timeline-item">
+          <strong>Session Authentication</strong>
+          <p>Establish a valid LinkedIn session using credentials stored securely in environment variables. Extract session cookies (li_at, JSESSIONID) that authenticate subsequent API requests.</p>
+        </li>
+        <li class="timeline-item">
+          <strong>Identify Voyager API Endpoints</strong>
+          <p>Through network analysis, identify LinkedIn's internal Voyager API endpoints (e.g., <code>/voyager/api/identity/profiles/{id}/profileView</code>) that return profile data as JSON.</p>
+        </li>
+        <li class="timeline-item">
+          <strong>Required Headers Analysis</strong>
+          <p>Determine necessary request headers including CSRF tokens, User-Agent, and cookies. LinkedIn's API requires specific headers to accept requests.</p>
+        </li>
+        <li class="timeline-item">
+          <strong>Data Extraction & Parsing</strong>
+          <p>Make authenticated HTTP requests to Voyager endpoints, parse JSON responses, and extract profile fields. Handle nested structures and missing optional fields gracefully.</p>
+        </li>
+        <li class="timeline-item">
+          <strong>Schema Normalization</strong>
+          <p>Transform LinkedIn's verbose response format into our clean, standardized JSON schema. Flatten nested objects and convert dates to consistent formats.</p>
+        </li>
+        <li class="timeline-item">
+          <strong>Error Handling</strong>
+          <p>Implement robust error handling for rate limits, authentication failures, missing profiles, and network issues. Return meaningful error messages to API consumers.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="limitations">
+      <h2>Known Limitations</h2>
+      <div class="warning-box">
+        <h4>⚠️ Important Constraints</h4>
+        <ul>
+          <li><strong>Session-based authentication:</strong> Uses LinkedIn session cookies which may require periodic renewal or 2FA challenges</li>
+          <li><strong>Rate limiting:</strong> LinkedIn enforces rate limits on API requests; excessive requests may result in temporary blocks</li>
+          <li><strong>Data completeness:</strong> Some profile fields may be hidden by user privacy settings or unavailable</li>
+          <li><strong>API stability:</strong> LinkedIn's internal API endpoints and response formats may change without notice</li>
+          <li><strong>Cache staleness:</strong> Cached data (TTL: 24-48 hours) may not reflect real-time profile updates</li>
+          <li><strong>Premium content:</strong> Premium LinkedIn features (e.g., InMail, premium badges) may not be accessible</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <h2>Development Roadmap</h2>
+
+      <h3>Sprint 1: Research & Foundation</h3>
+      <ul>
+        <li>Analyze LinkedIn network requests and identify Voyager API endpoints</li>
+        <li>Document required headers, cookies, and authentication flow</li>
+        <li>Set up Node.js/TypeScript project structure with Express</li>
+        <li>Configure environment variables and .gitignore</li>
+      </ul>
+
+      <h3>Sprint 2: Core Scraping Logic</h3>
+      <ul>
+        <li>Implement LinkedIn session manager with cookie handling</li>
+        <li>Build profile data fetcher with axios HTTP client</li>
+        <li>Create JSON parser to extract and normalize profile fields</li>
+        <li>Handle optional fields and missing data gracefully</li>
+      </ul>
+
+      <h3>Sprint 3: API Development</h3>
+      <ul>
+        <li>Create Express server with <code>/api/profile</code> endpoint</li>
+        <li>Implement input validation for LinkedIn URLs</li>
+        <li>Add Redis caching layer with configurable TTL</li>
+        <li>Implement rate limiting middleware</li>
+        <li>Add health check and Swagger documentation endpoints</li>
+      </ul>
+
+      <h3>Sprint 4: Testing & QA</h3>
+      <ul>
+        <li>Write unit tests for parser and scraper modules</li>
+        <li>Integration tests for API endpoints</li>
+        <li>Manual testing with diverse real LinkedIn profiles</li>
+        <li>Error handling and edge case validation</li>
+      </ul>
+
+      <h3>Sprint 5: Deployment & Documentation</h3>
+      <ul>
+        <li>Deploy to Railway/Heroku with HTTPS enabled</li>
+        <li>Write comprehensive README with setup instructions</li>
+        <li>Document reverse-engineering approach and API usage</li>
+        <li>Publish repository to GitHub with proper .gitignore</li>
+        <li>Test live API endpoint and verify all requirements</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Success Metrics</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Target</th>
+            <th>Measurement</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>API Availability</td>
+            <td>99%+ uptime</td>
+            <td>Uptime monitoring service</td>
+          </tr>
+          <tr>
+            <td>Response Time</td>
+            <td>&lt;5s (cached), &lt;10s (live)</td>
+            <td>API response headers</td>
+          </tr>
+          <tr>
+            <td>Data Accuracy</td>
+            <td>95%+ field extraction</td>
+            <td>Manual profile verification</td>
+          </tr>
+          <tr>
+            <td>Test Coverage</td>
+            <td>&gt;80%</td>
+            <td>Jest coverage report</td>
+          </tr>
+          <tr>
+            <td>Documentation</td>
+            <td>Complete & clear</td>
+            <td>Peer review checklist</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="card" style="margin-top: 3rem;">
+      <p><strong>Next Step:</strong> With this PRD approved, we'll proceed to <strong>Architecture Design</strong> where we'll define the system components, data flow, and implementation details for the LinkedIn scraper API.</p>
+    </div>
+  </main>
+</div>

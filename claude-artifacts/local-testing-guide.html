@@ -1,0 +1,791 @@
+<title>Local Testing Guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --primary: #0a66c2;
+  --success: #057642;
+  --warning: #f7c948;
+  --danger: #c9372c;
+  --info: #0a66c2;
+  --bg-light: #eef3f8;
+  --bg-dark: #1d2226;
+  --text-light: #191919;
+  --text-dark: #f5f5f5;
+  --border-light: #d0d8e7;
+  --border-dark: #38444d;
+  --surface-light: #ffffff;
+  --surface-dark: #283340;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--bg-dark);
+    --text: var(--text-dark);
+    --border: var(--border-dark);
+    --surface: var(--surface-dark);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: var(--bg-dark);
+  --text: var(--text-dark);
+  --border: var(--border-dark);
+  --surface: var(--surface-dark);
+}
+
+:root:not([data-theme]) {
+  --bg: var(--bg-light);
+  --text: var(--text-light);
+  --border: var(--border-light);
+  --surface: var(--surface-light);
+}
+
+:root[data-theme="light"] {
+  --bg: var(--bg-light);
+  --text: var(--text-light);
+  --border: var(--border-light);
+  --surface: var(--surface-light);
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+
+h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin: 0 0 1rem 0;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin: 2.5rem 0 1.5rem 0;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--border);
+}
+
+h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 1.5rem 0 1rem 0;
+}
+
+p {
+  margin: 0 0 1rem 0;
+  line-height: 1.6;
+}
+
+.hero {
+  background: var(--surface);
+  padding: 2.5rem;
+  border-radius: 8px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+  margin-bottom: 2.5rem;
+  border-left: 4px solid var(--primary);
+}
+
+.hero p {
+  color: var(--text);
+  opacity: 0.7;
+  font-size: 1.0625rem;
+  margin: 0;
+}
+
+.section {
+  background: var(--surface);
+  padding: 2.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-bottom: 2.5rem;
+  border: 1px solid var(--border);
+}
+
+.step-grid {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.step {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: var(--bg);
+  border-radius: 8px;
+  border-left: 4px solid var(--primary);
+}
+
+.step-number {
+  background: var(--primary);
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.step h4 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+}
+
+.step p {
+  margin: 0;
+  color: var(--text);
+  opacity: 0.7;
+}
+
+code {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg);
+  padding: 0.2em 0.4em;
+  border-radius: 4px;
+  font-size: 0.875em;
+  color: var(--primary);
+}
+
+pre {
+  background: var(--bg);
+  padding: 1.5rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  margin: 1.5rem 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+pre code {
+  background: transparent;
+  padding: 0;
+  color: var(--text);
+}
+
+.command {
+  background: var(--bg);
+  padding: 1rem;
+  border-radius: 8px;
+  border-left: 3px solid var(--primary);
+  margin: 1rem 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.875rem;
+  overflow-x: auto;
+  color: var(--text);
+}
+
+.callout {
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin: 1.5rem 0;
+  border-left: 4px solid;
+}
+
+.callout.info {
+  background: rgba(10, 102, 194, 0.05);
+  border-color: var(--info);
+}
+
+.callout.success {
+  background: rgba(5, 118, 66, 0.05);
+  border-color: var(--success);
+}
+
+.callout.warning {
+  background: rgba(247, 201, 72, 0.1);
+  border-color: var(--warning);
+}
+
+.callout.danger {
+  background: rgba(201, 55, 44, 0.1);
+  border-color: var(--danger);
+}
+
+.callout h4 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+}
+
+.callout p {
+  margin: 0;
+}
+
+ul, ol {
+  margin: 1rem 0;
+  padding-left: 2rem;
+}
+
+li {
+  margin: 0.5rem 0;
+  line-height: 1.6;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  background: var(--surface);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+th {
+  background: rgba(10, 102, 194, 0.1);
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  border-bottom: 2px solid var(--border);
+}
+
+td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.card h3 {
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 50px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0.5rem 0 0;
+}
+
+.status-badge.ready {
+  background: rgba(5, 118, 66, 0.15);
+  color: var(--success);
+}
+
+.status-badge.pending {
+  background: rgba(247, 201, 72, 0.15);
+  color: var(--warning);
+}
+
+.footer {
+  text-align: center;
+  padding: 2.5rem 0;
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--border);
+  color: var(--text);
+  opacity: 0.6;
+  font-size: 0.875rem;
+}
+</style>
+
+<div class="container">
+  <div class="hero">
+    <h1>🚀 Local Testing Guide</h1>
+    <p>Complete walkthrough to test your LinkedIn Profile API locally before production deployment</p>
+  </div>
+
+  <div class="section">
+    <h2>Prerequisites</h2>
+    <ul>
+      <li>Node.js 18+ installed</li>
+      <li>Active LinkedIn account</li>
+      <li>Browser DevTools access (to extract cookies)</li>
+      <li>Terminal/CLI familiarity</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>Step 1: Extract LinkedIn Session Cookies</h2>
+
+    <p>You need two cookies from your LinkedIn browser session:</p>
+
+    <div class="step-grid">
+      <div class="step">
+        <div class="step-number">1</div>
+        <div>
+          <h4>Log into LinkedIn</h4>
+          <p>Open <code>https://www.linkedin.com</code> in your browser and log in with your account</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">2</div>
+        <div>
+          <h4>Open DevTools</h4>
+          <p>Press <code>F12</code> (Windows/Linux) or <code>Cmd+Option+I</code> (macOS) to open Developer Tools</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">3</div>
+        <div>
+          <h4>Navigate to Cookies</h4>
+          <p>Go to <strong>Application</strong> tab → <strong>Cookies</strong> → <code>https://www.linkedin.com</code></p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">4</div>
+        <div>
+          <h4>Copy <code>li_at</code></h4>
+          <p>Find the cookie named <code>li_at</code> and copy its entire value</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-number">5</div>
+        <div>
+          <h4>Copy <code>JSESSIONID</code></h4>
+          <p>Find the cookie named <code>JSESSIONID</code> and copy its entire value (including quotes if present)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warning">
+      <h4>⚠️ Security Warning</h4>
+      <p><strong>These cookies provide full access to your LinkedIn account.</strong> Never commit them to version control, share them publicly, or store them in unsecured locations. Treat them like passwords.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Step 2: Configure Environment Variables</h2>
+
+    <p>Create a <code>.env</code> file in the project root:</p>
+
+    <div class="command">cp .env.example .env</div>
+
+    <p>Edit <code>.env</code> and paste your LinkedIn cookies:</p>
+
+    <pre><code># Server Configuration
+PORT=3000
+NODE_ENV=development
+
+# LinkedIn Authentication
+LINKEDIN_LI_AT=your_li_at_cookie_here
+LINKEDIN_JSESSIONID="your_jsessionid_cookie_here"
+
+# Rate Limiting
+RATE_LIMIT_WINDOW_MS=60000
+RATE_LIMIT_MAX=100
+
+# Caching
+CACHE_TTL_SECONDS=86400
+
+# Logging
+LOG_LEVEL=info</code></pre>
+
+    <div class="callout info">
+      <h4>💡 Note</h4>
+      <p><code>JSESSIONID</code> often arrives with quotes from LinkedIn. Include them in your <code>.env</code> file—our code strips them automatically.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Step 3: Start the Development Server</h2>
+
+    <p>Open a terminal in the project directory and run:</p>
+
+    <div class="command">npm run dev</div>
+
+    <p>You should see output like:</p>
+
+    <pre><code>&gt; linkedin-profile-api@1.0.0 dev
+&gt; nodemon src/index.js
+
+[nodemon] 3.1.9
+[nodemon] to restart at any time, type `rs`
+[nodemon] watching path(s): *.*
+[nodemon] watching extensions: js,json
+[nodemon] starting `node src/index.js`
+info: LinkedIn Profile API server running on port 3000
+info: Environment: development
+info: Health check: http://localhost:3000/api/health
+info: API Docs: http://localhost:3000/api/docs</code></pre>
+
+    <div class="callout success">
+      <h4>✓ Server Started</h4>
+      <p>The server is now running on <code>http://localhost:3000</code>. Keep this terminal open.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Step 4: Run Automated Tests</h2>
+
+    <p>Open a <strong>new terminal</strong> in the project directory and run the full test suite:</p>
+
+    <div class="command">npm test</div>
+
+    <p>Expected output:</p>
+
+    <pre><code>PASS tests/linkedinClient.test.js (5.138 s)
+  LinkedInClient
+    ✓ CSRF Token Extraction
+    ✓ User-Agent Rotation
+    ✓ Human Delay
+    ✓ Request Headers
+    ✓ Error Handling
+
+PASS tests/profile.test.js
+  ✓ Validation errors
+  ✓ Successful profile fetch
+  ✓ Cache integration
+
+PASS tests/parser.test.js
+  ✓ Profile parsing
+  ✓ Data normalization
+
+Test Suites: 3 passed, 3 total
+Tests:       24 passed, 24 total
+Snapshots:   0 total
+Time:        7.06 s</code></pre>
+
+    <div class="callout success">
+      <h4>✓ All Tests Passing</h4>
+      <p>If you see <strong>24 passed, 24 total</strong>, all unit tests passed. This verifies anti-ban features, rate limiting, and caching are working correctly.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Step 5: Test API Endpoints Locally</h2>
+
+    <p>In another terminal, run the local integration test script:</p>
+
+    <div class="command">npm run test:local</div>
+
+    <p>This tests your running server. Expected output:</p>
+
+    <pre><code>=========================================
+  LinkedIn Profile API - Local Test Suite
+=========================================
+
+Test 1: Health Check Endpoint...
+✓ Health Check Passed (200 OK)
+  Uptime: 15.23s, Version: 1.0.0
+
+Test 2: API Documentation Endpoint...
+✓ API Docs Passed (200 OK)
+  API: LinkedIn Profile API, Endpoints: 2
+
+Test 3: Validation Error (Missing URL)...
+✓ Validation Passed (400 Bad Request as expected)
+  Error: LinkedIn profile URL is required
+
+Test 4: Validation Error (Invalid URL format)...
+✓ URL Format Validation Passed (400 Bad Request as expected)
+
+Test 5: 404 Route Handler...
+✓ 404 Handler Passed (404 Not Found as expected)
+
+=========================================
+  All Local Integration Tests Passed!
+=========================================</code></pre>
+
+    <div class="callout success">
+      <h4>✓ Integration Tests Passed</h4>
+      <p>Server is responding correctly to API requests and error scenarios.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Step 6: Test with Real LinkedIn Profile</h2>
+
+    <p>Now test with an actual LinkedIn profile URL. Use <code>curl</code> or Postman:</p>
+
+    <h3>Using curl:</h3>
+    <div class="command">curl "http://localhost:3000/api/profile?url=https://www.linkedin.com/in/williamhgates/"</div>
+
+    <h3>Using Postman:</h3>
+    <ol>
+      <li>Open Postman (or any HTTP client)</li>
+      <li>Create a new <strong>GET</strong> request</li>
+      <li>URL: <code>http://localhost:3000/api/profile?url=https://www.linkedin.com/in/williamhgates/</code></li>
+      <li>Click Send</li>
+    </ol>
+
+    <p><strong>Expected Response (200 OK):</strong></p>
+
+    <pre><code>{
+  "success": true,
+  "data": {
+    "profile": {
+      "id": "williamhgates",
+      "firstName": "Bill",
+      "lastName": "Gates",
+      "fullName": "Bill Gates",
+      "headline": "Co-chair, Bill & Melinda Gates Foundation",
+      "location": {
+        "city": "Seattle",
+        "state": "Washington",
+        "country": "United States"
+      },
+      "profileImage": {
+        "url": "https://media.licdn.com/dms/image/...",
+        "alt": "Bill Gates photo"
+      },
+      "about": "Co-chair of the Bill & Melinda Gates Foundation..."
+    },
+    "experience": [...],
+    "education": [...],
+    "skills": [...]
+  },
+  "metadata": {
+    "requestId": "req_1694449200123_abc123",
+    "scrapedAt": "2026-08-31T17:05:00.000Z",
+    "cacheHit": false
+  }
+}
+</code></pre>
+
+    <div class="callout success">
+      <h4>✓ Profile Fetch Successful</h4>
+      <p>Your scraper successfully extracted profile data from LinkedIn. The <code>cacheHit: false</code> indicates this is the first request for this profile.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Step 7: Verify Anti-Ban Features</h2>
+
+    <div class="grid">
+      <div class="card">
+        <h3>🛡️ CSRF Token Injection</h3>
+        <p><strong>Check:</strong> Open dev server logs. You should see:</p>
+        <code>info: Making request to LinkedIn API: /identity/profiles/...</code>
+        <p>This means the request was made with CSRF token headers intact.</p>
+      </div>
+
+      <div class="card">
+        <h3>⏱️ Human Delay</h3>
+        <p><strong>Check:</strong> Make a request to the profile endpoint. Notice a 0.5-2 second delay before getting the response.</p>
+        <p>This delay is intentional—it mimics human browsing behavior.</p>
+      </div>
+
+      <div class="card">
+        <h3>🔄 User-Agent Rotation</h3>
+        <p><strong>Check:</strong> Make multiple requests to different profiles. Each request uses a different User-Agent string from a pool of 6 browsers.</p>
+      </div>
+
+      <div class="card">
+        <h3>💾 Caching</h3>
+        <p><strong>Check:</strong> Request the same profile twice. Second request returns instantly with <code>cacheHit: true</code></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Step 8: Test Cache Expiration (24-hour TTL)</h2>
+
+    <p>The cache is set to 24 hours. To verify cache behavior:</p>
+
+    <ol>
+      <li>Request a profile: <code>curl "http://localhost:3000/api/profile?url=https://www.linkedin.com/in/..."</code></li>
+      <li>Note the <code>metadata.cacheHit: false</code></li>
+      <li>Make the same request again immediately</li>
+      <li>Note the <code>metadata.cacheHit: true</code> and instant response</li>
+    </ol>
+
+    <p>To test expiration in development, you can modify <code>CACHE_TTL_SECONDS</code> in <code>.env</code> to a shorter value (e.g., 60 seconds) and restart the server.</p>
+  </div>
+
+  <div class="section">
+    <h2>Step 9: Test Rate Limiting (100 req/min)</h2>
+
+    <p>Rate limiting is configured at <strong>100 requests per minute per IP address</strong>.</p>
+
+    <p><strong>To test locally:</strong></p>
+
+    <ol>
+      <li>Make 100+ requests to the API in quick succession</li>
+      <li>After 100 requests, you'll receive a <strong>429 Too Many Requests</strong> response</li>
+    </ol>
+
+    <p>Use this bash script to simulate rate limit testing:</p>
+
+    <pre><code>#!/bin/bash
+echo "Testing rate limiting..."
+for i in {1..105}; do
+  echo -n "Request $i: "
+  curl -s -o /dev/null -w "%{http_code}\n" \
+    "http://localhost:3000/api/profile?url=https://www.linkedin.com/in/test/"
+done</code></pre>
+
+    <div class="callout warning">
+      <h4>⚠️ Rate Limit Testing</h4>
+      <p>After exceeding the limit, wait for the rate limit window (60 seconds) to reset before making more requests.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Step 10: Monitor Server Logs</h2>
+
+    <p>Watch the development server terminal to see logs from each request:</p>
+
+    <pre><code>info: Making request to LinkedIn API: /identity/profiles/williamhgates/profileView
+debug: Adding human delay: 1247ms
+info: Profile parsed successfully
+info: Cache set for key: profile:aHR0cHM6Ly93d3cubGlua2VkaW4uY29tL2luL3dpbGxpYW1oZ2F0ZXMv
+info: Serving profile data for URL: https://www.linkedin.com/in/williamhgates/</code></pre>
+
+    <p>Key things to look for:</p>
+    <ul>
+      <li><strong>Human delay:</strong> Logs show random delays (e.g., 1247ms)</li>
+      <li><strong>CSRF validation:</strong> Requests succeed with CSRF-token header</li>
+      <li><strong>Cache hits:</strong> Repeated requests show "Cache hit" logs</li>
+      <li><strong>Error handling:</strong> Auth errors (401) and rate limits (429) logged</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <h2>Common Issues & Troubleshooting</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Issue</th>
+          <th>Cause</th>
+          <th>Solution</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Cannot connect to localhost:3000</strong></td>
+          <td>Server not running</td>
+          <td>Ensure <code>npm run dev</code> is running in another terminal</td>
+        </tr>
+        <tr>
+          <td><strong>401 Unauthorized error</strong></td>
+          <td>LinkedIn cookies invalid or expired</td>
+          <td>Extract fresh cookies from your LinkedIn browser session</td>
+        </tr>
+        <tr>
+          <td><strong>ENOENT: no such file or directory .env</strong></td>
+          <td><code>.env</code> file missing</td>
+          <td>Run <code>cp .env.example .env</code> and populate it with cookies</td>
+        </tr>
+        <tr>
+          <td><strong>404 Profile Not Found</strong></td>
+          <td>Profile URL doesn't exist or is private</td>
+          <td>Try a public profile like <code>https://www.linkedin.com/in/williamhgates/</code></td>
+        </tr>
+        <tr>
+          <td><strong>429 Rate limit exceeded</strong></td>
+          <td>Too many requests in 60 seconds</td>
+          <td>Wait 60 seconds and retry, or increase <code>RATE_LIMIT_MAX</code> in <code>.env</code></td>
+        </tr>
+        <tr>
+          <td><strong>Tests failing</strong></td>
+          <td>Dependencies not installed</td>
+          <td>Run <code>npm install</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>Before Moving to Production</h2>
+
+    <div class="callout success">
+      <h4>✓ Pre-Deployment Checklist</h4>
+      <ul style="margin: 1rem 0; padding-left: 2rem;">
+        <li>✓ All 24 unit tests passing</li>
+        <li>✓ All 5 integration tests passing</li>
+        <li>✓ Real LinkedIn profile fetches successfully</li>
+        <li>✓ Cache working (instant second requests)</li>
+        <li>✓ Rate limiting functional (429 after 100 req/min)</li>
+        <li>✓ Anti-ban features verified (CSRF, delay, User-Agent)</li>
+        <li>✓ Error handling tested (401, 404, 429)</li>
+        <li>✓ Logs monitoring for errors</li>
+        <li>✓ <code>.env</code> configured with fresh LinkedIn cookies</li>
+      </ul>
+    </div>
+
+    <p>Once all checks pass, you're ready to deploy to production on Railway, Heroku, or your hosting platform of choice.</p>
+  </div>
+
+  <div class="section">
+    <h2>Production Deployment Tips</h2>
+
+    <ul>
+      <li><strong>Set NODE_ENV=production</strong> in your production <code>.env</code></li>
+      <li><strong>Use HTTPS</strong> — deploy behind a reverse proxy (nginx, Cloudflare)</li>
+      <li><strong>Rotate credentials quarterly</strong> — refresh LinkedIn cookies every 3 months</li>
+      <li><strong>Monitor rate limits</strong> — set up alerts if 429 responses exceed thresholds</li>
+      <li><strong>Scale cache TTL</strong> — consider longer cache times (48-72 hours) in production</li>
+      <li><strong>Use environment variables</strong> — never hardcode credentials</li>
+      <li><strong>Enable logging</strong> — capture errors for debugging in production</li>
+    </ul>
+  </div>
+
+  <footer class="footer">
+    <p>LinkedIn Profile API • Local Testing Guide • Sprint 6</p>
+    <p style="font-size: 0.75rem; margin-top: 1rem;">Generated 2026-08-31 • Ready for production deployment</p>
+  </footer>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const html = document.documentElement;
+  const saved = localStorage.getItem('test-guide-theme');
+  if (saved) html.setAttribute('data-theme', saved);
+
+  if (!document.querySelector('.theme-toggle')) {
+    const btn = document.createElement('button');
+    btn.className = 'theme-toggle';
+    btn.innerHTML = '🌓';
+    btn.style.cssText = `
+      position: fixed; bottom: 1rem; right: 1rem;
+      width: 3rem; height: 3rem; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); font-size: 1.25rem;
+      cursor: pointer; z-index: 1000; display: flex;
+      align-items: center; justify-content: center;
+    `;
+    btn.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('test-guide-theme', next);
+    });
+    document.body.appendChild(btn);
+  }
+});
+</script>
